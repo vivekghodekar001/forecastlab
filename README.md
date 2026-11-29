@@ -1,6 +1,16 @@
-# forecastlab
+<p align="center"><img src="assets/banner.png" alt="forecastlab banner" width="100%"></p>
 
-**A compact time-series forecasting benchmark — naive, moving-average, exponential-smoothing, and ridge-lag forecasters scored with MAE/RMSE.**
+<h1 align="center">forecastlab</h1>
+<p align="center"><b>A compact time-series forecasting benchmark — naive, moving-average, exponential-smoothing, and ridge-lag forecasters scored with MAE/RMSE.</b></p>
+
+<p align="center">
+  <a href="https://github.com/vivekghodekar001/forecastlab/actions/workflows/ci.yml"><img src="https://github.com/vivekghodekar001/forecastlab/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.11-blue" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <a href="https://forecastlab-puce.vercel.app"><img src="https://img.shields.io/badge/demo-live-brightgreen" alt="Live demo"></a>
+</p>
+
+<p align="center">🚀 <b>Live demo:</b> <a href="https://forecastlab-puce.vercel.app">https://forecastlab-puce.vercel.app</a></p>
 
 ## Features
 - Synthetic series generator (trend + weekly seasonality + noise, seeded)
@@ -19,7 +29,7 @@ synthetic series ─► train/test split (horizon 28)
 
 ## Quickstart
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/vivekghodekar001/forecastlab.git
 cd forecastlab
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt pytest
@@ -57,3 +67,7 @@ Tests: 4 passed.
 
 ## Tech stack
 Python, NumPy, scikit-learn, pytest. MIT license.
+
+---
+
+<p align="right"><sub>Demo project · synthetic/bundled data · metrics measured from local runs</sub></p>
