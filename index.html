@@ -1,149 +1,55 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>forecastlab — Time-series forecasting benchmark</title>
-<meta name="description" content="forecastlab benchmarks naive, moving-average, exponential-smoothing, and ridge-on-lags forecasters on a synthetic trend-plus-seasonality series, scored with MAE and RMSE on a held-out horizon.">
-<style>
-:root{--accent:#0369A1;--accent-soft:#F0F9FF;--bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#F1F5F9;
---text:#0F172A;--muted:#475569;--border:#E2E8F0;--success:#15803D;--danger:#B91C1C;--warning:#B45309;
---radius:16px;--shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
---font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
---mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;font-size:16px}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.nav{display:flex;align-items:center;gap:16px;min-height:64px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--text)}
-.logo:hover{text-decoration:none}
-.logo-mark{width:36px;height:36px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
-.nav-links{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.nav-links a{color:var(--muted);font-weight:600;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
-.nav-links a:hover{color:var(--text);text-decoration:none;background:var(--surface-2)}
-.badge{display:inline-flex;align-items:center;gap:6px;background:#DCFCE7;color:#166534;font-weight:700;font-size:.78rem;padding:5px 10px;border-radius:999px}
-.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
-.hero{padding:56px 0 28px}
-.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;margin:0 0 10px}
-h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:0 0 14px;letter-spacing:-.02em}
-.lede{font-size:1.15rem;color:var(--muted);max-width:720px;margin:0 0 24px}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:12px;font-weight:700;border:1px solid transparent;cursor:pointer;font-size:1rem;font-family:inherit}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{filter:brightness(.92);text-decoration:none}
-.btn-ghost{background:var(--surface);border-color:var(--border);color:var(--text)}
-.btn-ghost:hover{background:var(--surface-2);text-decoration:none}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:8px 0 8px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-.stat .v{font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
-.stat .k{color:var(--muted);font-size:.9rem;font-weight:600}
-.banner{margin:26px 0 6px;border-radius:20px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow)}
-.banner img{display:block;width:100%;height:auto}
-section{padding:34px 0}
-h2{font-size:1.7rem;letter-spacing:-.01em;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 20px;max-width:760px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
-label{font-weight:700;display:block;margin:14px 0 6px}
-input[type=text],textarea,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font:inherit;background:#fff;color:var(--text);min-height:48px}
-textarea{min-height:96px;resize:vertical}
-input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chip{border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:44px;font-family:inherit}
-.chip:hover{border-color:var(--accent)}
-.result{margin-top:18px;background:var(--accent-soft);border:1px solid var(--border);border-radius:14px;padding:16px}
-.result:empty{display:none}
-.meter{height:14px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin:8px 0}
-.meter>div{height:100%;background:var(--accent);border-radius:999px;transition:width .4s ease}
-table{width:100%;border-collapse:collapse;background:#fff}
-th,td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:left}
-th{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
-pre{background:#0F172A;color:#E2E8F0;border-radius:14px;padding:18px;overflow-x:auto;font-family:var(--mono);font-size:.9rem;line-height:1.55;margin:0}
-code{font-family:var(--mono);font-size:.92em;background:var(--surface-2);padding:2px 6px;border-radius:6px}
-pre code{background:none;padding:0}
-.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
-.step .n{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
-.step h3{margin:0 0 6px;font-size:1.05rem}
-.step p{margin:0;color:var(--muted)}
-canvas.chart{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--border);border-radius:14px}
-.note{color:var(--muted);font-size:.92rem}
-.warn{position:fixed;right:10px;bottom:8px;font-size:11px;color:#64748B;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:8px;z-index:20}
-footer{border-top:1px solid var(--border);padding:28px 0 44px;color:var(--muted);margin-top:20px}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:.82rem}
-.pill-ok{background:#DCFCE7;color:#166534}.pill-bad{background:#FEE2E2;color:#991B1B}.pill-mid{background:#FEF3C7;color:#92400E}
-.heat{display:grid;gap:3px}
-.heat div{aspect-ratio:1;border-radius:3px}
-details{border:1px solid var(--border);border-radius:12px;padding:12px 16px;background:#fff}
-summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>forecastlab — forecasting benchmark terminal</title><meta name="description" content="forecastlab — forecasting benchmark terminal">
+<style>:root{--ink:#0B2239;--line:#CFE3F2;--input:#FFFFFF;--chip:#EAF4FC;--track:#DCECF7;--focus:#0369A1;--accent:#0369A1;--muted:#5B7A94}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.55}
+a{color:inherit}button{cursor:pointer;font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--ink)}
+textarea{min-height:90px}label{display:block;font-weight:600;margin:12px 0 6px;font-size:.92rem}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid transparent;font-weight:700;min-height:44px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:none}
+.chip{padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:600;min-height:38px}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.meter{height:12px;border-radius:999px;background:var(--track);overflow:hidden;margin:8px 0}
+.meter>div{height:100%;border-radius:999px;transition:width .4s}
+.warn{position:fixed;right:10px;bottom:8px;font-size:.68rem;opacity:.75;z-index:5}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style></head><body>
-<header><div class="wrap nav">
-<a class="logo" href="#top"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg></span>forecastlab</a>
-<nav class="nav-links" aria-label="Main">
-<a href="#demo">Live demo</a><a href="#results">Results</a><a href="#how">How it works</a>
-<span class="badge"><span class="dot"></span>Live on Vercel</span>
-<a href="https://github.com/vivekghodekar001/forecastlab" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 1.3.4.7 1.6.7 1.6v2.4c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg> GitHub</a>
-</nav></div></header>
-<main id="top" class="wrap">
-<div class="hero">
-<p class="eyebrow">Time series · Benchmark</p>
+body{background:linear-gradient(180deg,#F0F9FF,#FFFFFF);color:var(--ink)}
+.wrap{max-width:1180px;margin:auto;padding:24px}
+.term{background:#082F49;color:#E0F2FE;border-radius:20px;padding:20px;box-shadow:0 24px 50px rgba(3,105,161,.25)}
+canvas{width:100%;height:auto;background:#06263C;border-radius:14px}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:16px;margin-top:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.btn-primary{background:#0369A1;color:#fff}.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.best{background:#DCFCE7;color:#166534}.muted{color:var(--muted)}
+.legend span{display:inline-block;margin-right:14px;font-weight:700}
+</style></head>
+<body><div class="wrap"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><strong>forecastlab</strong><a href="https://github.com/vivekghodekar001/forecastlab">GitHub</a></div>
 <h1>Four forecasters. One honest scoreboard.</h1>
-<p class="lede">forecastlab benchmarks naive, moving-average, exponential-smoothing, and ridge-on-lags forecasters on a synthetic trend-plus-seasonality series, scored with MAE and RMSE on a held-out horizon.</p>
-<div class="cta"><a class="btn btn-primary" href="#demo">Try the live demo</a>
-<a class="btn btn-ghost" href="https://github.com/vivekghodekar001/forecastlab" target="_blank" rel="noopener">View source &amp; tests</a></div>
-<div class="stats"><div class="stat"><div class="v">1.398</div><div class="k">Best MAE (ridge on 14 lags)</div></div><div class="stat"><div class="v">5.768</div><div class="k">Naive baseline MAE</div></div><div class="stat"><div class="v">28</div><div class="k">Forecast horizon (steps)</div></div><div class="stat"><div class="v">4</div><div class="k">Tests passing</div></div></div>
-<div class="banner"><img src="assets/banner.png" alt="forecastlab project banner" loading="lazy"></div>
-</div>
-<section id="demo"><h2>Live demo</h2><p class="sub">Use it on your own series: paste numbers (daily sales, temperatures, anything sequential), choose a horizon, and benchmark all four forecasters with real MAE/RMSE on a held-out tail.</p>
-<div class="card">
-<label for="seriesIn">Time series (numbers separated by commas, spaces, or new lines)</label>
-<textarea id="seriesIn"></textarea>
-<label for="horizon">Forecast horizon (steps): <span id="hVal">28</span></label>
-<input type="range" id="horizon" min="4" max="60" step="1" value="28">
-<div class="chips"><button class="chip" type="button" id="fcSample">Load synthetic example</button>
-<button class="chip" type="button" id="fcWeekly">Load weekly-sales example</button></div>
+<p class="muted">Real daily CO readings from UCI Air Quality (355 days). On this series the 7-day moving average beats ridge regression — the terminal reports what the data says.</p>
+<div class="term"><div class="legend"><span style="color:#38BDF8">— History</span><span style="color:#4ADE80">— Held-out actual</span><span style="color:#FBBF24">- - Selected forecast</span></div>
+<canvas id="chart" width="1000" height="380" role="img" aria-label="Forecast chart"></canvas></div>
+<div class="grid"><div class="card"><h2 style="margin-top:0">Benchmark controls</h2>
+<label for="horizon">Horizon (days): <span id="hVal">28</span></label>
+<input type="range" id="horizon" min="4" max="60" value="28">
+<div id="methods" style="margin:10px 0"></div>
 <button class="btn btn-primary" id="runFc" type="button">Run benchmark</button>
-<button class="btn btn-ghost" id="dlFc" type="button">Download forecasts (CSV)</button>
-<canvas class="chart" id="fcChart" width="900" height="360" role="img" aria-label="Line chart of history, held-out actuals, and ridge forecast" style="margin-top:16px"></canvas>
-<div class="result" id="fcOut" aria-live="polite"></div>
-</div>
-</section>
-<section id="results"><h2>Measured results</h2><p class="sub">Measured with scripts/run_demo.py: 240-point synthetic series, 28-step horizon (seed 7).</p>
-<div class="table-wrap"><table><thead><tr><th>Method</th><th class="num">MAE</th><th class="num">RMSE</th></tr></thead><tbody>
-<tr><td>Naive</td><td class="num">5.768</td><td class="num">6.926</td></tr>
-<tr><td>Moving average (7)</td><td class="num">3.831</td><td class="num">4.435</td></tr>
-<tr><td>Exponential smoothing (α=0.3)</td><td class="num">3.781</td><td class="num">4.341</td></tr>
-<tr><td><strong>Ridge on 14 lags</strong></td><td class="num"><strong>1.398</strong></td><td class="num"><strong>1.759</strong></td></tr></tbody></table></div>
-</section>
-<section id="how"><h2>How it works</h2><p class="sub">Same train/test split for every method, so the comparison is fair.</p>
-<div class="grid3"><div class="step"><div class="n">1</div><h3>Generate</h3><p>A seeded series combines trend, weekly seasonality, and noise.</p></div><div class="step"><div class="n">2</div><h3>Forecast</h3><p>Each method predicts the next 28 steps from history only.</p></div><div class="step"><div class="n">3</div><h3>Score</h3><p>MAE and RMSE on the held-out horizon rank the methods.</p></div></div>
-<div class="card" style="margin-top:20px"><h3 style="margin-top:0">Run it yourself</h3>
-<pre><code>git clone https://github.com/vivekghodekar001/forecastlab.git
-cd forecastlab
-pip install -r requirements.txt pytest
-python -m pytest -q
-PYTHONPATH=src python scripts/run_demo.py</code></pre>
-<p class="note" style="margin-bottom:0">Limitations: one synthetic series and point forecasts only — no prediction intervals or real-world datasets.</p></div>
-</section>
-</main>
-<footer><div class="wrap"><strong>forecastlab</strong> · Built by Vivek Ghodekar · Python 3.11 · MIT License ·
-<a href="https://github.com/vivekghodekar001/forecastlab" target="_blank" rel="noopener">github.com/vivekghodekar001/forecastlab</a>
-<br><span class="note">Demo project · synthetic/bundled data · metrics measured from local runs. Browser demos are labeled where they replicate the Python logic.</span></div></footer>
-<div class="warn">Demo project · synthetic/bundled data · metrics from local runs</div>
+<button class="btn btn-ghost" id="dlFc" type="button">Download forecasts CSV</button>
+<label for="seriesIn">Or paste your own series</label><textarea id="seriesIn"></textarea>
+<button class="btn btn-ghost" id="useOwn" type="button">Benchmark my series</button>
+<button class="btn btn-ghost" id="useReal" type="button">Back to real CO data</button></div>
+<div class="card"><h2 style="margin-top:0">Leaderboard</h2><div id="board" aria-live="polite"></div>
+<h3>Residuals (selected method)</h3><canvas id="resid" width="320" height="140" role="img" aria-label="Residual chart" style="background:#F8FAFC"></canvas></div></div></div>
+<div class="warn">Real public dataset · held-out metrics</div>
 <script>
 const $=id=>document.getElementById(id);
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function parseNums(t){return t.split(/[\s,;]+/).map(Number).filter(v=>Number.isFinite(v))}
-function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
-function gaussGen(rand){return(m,s)=>{let u=0,v=0;while(!u)u=rand();while(!v)v=rand();return m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}}
 function solve(A,b){const n=b.length;const M=A.map((r,i)=>[...r,b[i]]);
 for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
 const d=M[c][c]||1e-12;for(let j=c;j<=n;j++)M[c][j]/=d;
@@ -159,46 +65,41 @@ for(let it=0;it<(iters||400);it++){const gw=Array(d).fill(0);let gb=0;
 Z.forEach((z,i)=>{const p=1/(1+Math.exp(-(b+z.reduce((a,v,j)=>a+v*w[j],0))));const e=p-y[i];gb+=e;z.forEach((v,j)=>gw[j]+=e*v)});
 w=w.map((v,j)=>v-(lr||0.1)*gw[j]/Z.length);b-=(lr||0.1)*gb/Z.length}
 return {w,b,mu,sd,predict:x=>1/(1+Math.exp(-(b+x.reduce((a,v,j)=>a+((v-mu[j])/sd[j])*w[j],0))))}}
-function aucScore(y,p){const pairs=y.map((v,i)=>[p[i],v]).sort((a,b)=>a[0]-b[0]);let rank=0,pos=0,neg=0;const ranks=[];
-for(let i=0;i<pairs.length;i++){let j=i;while(j<pairs.length&&pairs[j][0]===pairs[i][0])j++;const avg=(i+1+j)/2;for(let k=i;k<j;k++)ranks[k]=avg;i=j-1}
-pairs.forEach((pr,i)=>{if(pr[1]===1){rank+=ranks[i];pos++}else neg++});return pos&&neg?(rank-pos*(pos+1)/2)/(pos*neg):0}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
-let lastFc=null;
-function sampleSeries(kind){const rand=rng(kind==='weekly'?21:7);const g=gaussGen(rand);const out=[];
-for(let t=0;t<240;t++)out.push(kind==='weekly'?(120+0.3*t+25*Math.sin(2*Math.PI*t/7)+g(0,4)):(50+0.08*t+6*Math.sin(2*Math.PI*t/7)+g(0,1.5)));
-return out.map(v=>v.toFixed(2)).join(', ')}
-function mae(y,p){return y.reduce((a,v,i)=>a+Math.abs(v-p[i]),0)/y.length}
-function rmse(y,p){return Math.sqrt(y.reduce((a,v,i)=>a+(v-p[i])*(v-p[i]),0)/y.length)}
-function ridgeForecast(train,H,lags){lags=Math.min(lags||14,train.length-2);const X=[],y=[];
-for(let i=lags;i<train.length;i++){X.push(train.slice(i-lags,i));y.push(train[i])}
-const w=ridgeFit(X,y,1.0);const hist=train.slice();const out=[];
-for(let i=0;i<H;i++){const lag=hist.slice(-lags);const p=lag.reduce((a,v,j)=>a+v*w[j],0);out.push(p);hist.push(p)}return out}
-function run(){const s=parseNums($('seriesIn').value);const H=parseInt($('horizon').value)||28;
-if(s.length<H+30){$('fcOut').innerHTML='Please provide at least '+(H+30)+' numbers so a train/test split is meaningful (you gave '+s.length+').';return}
-const train=s.slice(0,-H),test=s.slice(-H);
-const es=(()=>{let l=train[0];train.slice(1).forEach(x=>l=0.3*x+0.7*l);return l})();
-const F={naive:Array(H).fill(train[train.length-1]),ma:Array(H).fill(train.slice(-7).reduce((a,b)=>a+b,0)/7),
-es:Array(H).fill(es),ridge:ridgeForecast(train,H,14)};
-const NAMES={ridge:'Ridge on 14 lags',ma:'Moving average (7)',es:'Exponential smoothing (α=0.3)',naive:'Naive'};
-lastFc={test,F};
-const rows=Object.keys(F).map(k=>'<tr><td>'+NAMES[k]+'</td><td class="num">'+mae(test,F[k]).toFixed(3)+'</td><td class="num">'+rmse(test,F[k]).toFixed(3)+'</td></tr>').join('');
-const best=Object.keys(F).sort((a,b)=>mae(test,F[a])-mae(test,F[b]))[0];
-$('fcOut').innerHTML='<strong>Best on your data: '+NAMES[best]+'</strong> (lowest MAE)<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Method</th><th class="num">MAE</th><th class="num">RMSE</th></tr></thead><tbody>'+rows+'</tbody></table></div><span class="note">Computed in your browser with the same methods as the Python benchmark (ridge α=1.0, recursive multi-step). The chart shows the ridge forecast.</span>';
-draw(train,test,F.ridge)}
-function draw(train,test,pred){const c=$('fcChart'),x=c.getContext('2d');x.clearRect(0,0,900,360);
-const all=train.concat(test,pred);const lo=Math.min(...all)-3,hi=Math.max(...all)+3;const N=train.length+test.length;
-const X=i=>50+i/(N-1)*820,Y=v=>320-(v-lo)/(hi-lo)*280;
-x.strokeStyle='#E2E8F0';x.beginPath();x.moveTo(50,320);x.lineTo(870,320);x.stroke();
-const line=(data,off,color,dash)=>{x.strokeStyle=color;x.lineWidth=2;x.setLineDash(dash||[]);x.beginPath();data.forEach((v,i)=>i?x.lineTo(X(off+i),Y(v)):x.moveTo(X(off+i),Y(v)));x.stroke();x.setLineDash([])};
-line(train,0,'#0369A1');line(test,train.length,'#15803D');line(pred,train.length,'#B91C1C',[6,4]);
-x.fillStyle='#0369A1';x.font='13px sans-serif';x.fillText('History',54,24);x.fillStyle='#15803D';x.fillText('Held-out actual',130,24);x.fillStyle='#B91C1C';x.fillText('Ridge forecast',250,24)}
-$('horizon').addEventListener('input',e=>$('hVal').textContent=e.target.value);
-$('fcSample').addEventListener('click',()=>{$('seriesIn').value=sampleSeries('synth');run()});
-$('fcWeekly').addEventListener('click',()=>{$('seriesIn').value=sampleSeries('weekly');run()});
-$('runFc').addEventListener('click',run);
-$('dlFc').addEventListener('click',()=>{if(!lastFc)return;const {test,F}=lastFc;
-const csv='step,actual,naive,moving_average,exp_smoothing,ridge_lags\n'+test.map((v,i)=>[i+1,v.toFixed(3),F.naive[i].toFixed(3),F.ma[i].toFixed(3),F.es[i].toFixed(3),F.ridge[i].toFixed(3)].join(',')).join('\n');
-download('forecasts.csv',csv,'text/csv')});
-$('seriesIn').value=sampleSeries('synth');run();
-</script>
-</body></html>
+const REAL=[1.967, 2.239, 2.805, 2.696, 2.47, 3.504, 2.77, 3.074, 2.7, 2.965, 2.113, 1.991, 2.139, 2.004, 2.1, 1.904, 1.879, 1.843, 1.562, 1.467, 2.2, 1.925, 2.55, 2.8, 1.56, 2.757, 2.233, 1.637, 2.578, 2.454, 1.754, 1.204, 0.862, 2.054, 2.142, 4.187, 3.304, 2.233, 3.563, 2.091, 1.243, 1.496, 2.226, 2.822, 3.13, 2.97, 2.057, 1.609, 2.17, 2.304, 2.109, 1.996, 2.191, 1.4, 2.547, 2.796, 2.63, 2.404, 2.427, 1.783, 1.4, 1.683, 2.287, 2.365, 2.426, 2.265, 2.009, 1.3, 1.132, 1.642, 1.988, 1.689, 0.845, 0.657, 1.52, 2.1, 0.8, 2.862, 1.45, 1.0, 2.226, 2.458, 2.467, 2.661, 2.187, 1.317, 0.729, 1.213, 2.154, 2.158, 2.243, 2.046, 1.258, 1.452, 1.808, 2.2, 2.457, 1.737, 2.083, 1.483, 1.333, 2.1, 2.413, 2.375, 2.163, 2.074, 1.317, 1.017, 2.07, 2.5, 2.454, 2.248, 1.788, 0.979, 0.85, 1.796, 2.362, 2.308, 2.187, 2.208, 1.575, 0.783, 1.345, 3.467, 2.286, 1.946, 1.3, 0.909, 1.167, 1.826, 0.983, 1.283, 0.1, 2.079, 1.242, 1.075, 1.487, 1.475, 1.3, 1.309, 1.025, 0.863, 0.761, 1.1, 1.209, 1.512, 1.1, 1.35, 1.379, 1.517, 1.357, 1.629, 0.957, 2.16, 2.238, 1.84, 3.314, 1.721, 1.304, 1.422, 1.891, 3.329, 2.237, 1.95, 1.6, 2.969, 0.75, 3.671, 2.108, 1.533, 1.37, 1.967, 2.691, 2.983, 2.758, 2.487, 2.387, 1.242, 1.543, 2.15, 2.833, 2.774, 3.146, 2.7, 4.188, 2.596, 2.525, 1.617, 2.454, 1.267, 1.35, 5.65, 3.178, 3.117, 2.574, 2.013, 3.661, 3.674, 2.387, 2.674, 2.552, 2.883, 2.174, 2.748, 4.33, 2.552, 2.706, 3.092, 2.329, 1.335, 1.72, 2.6, 1.779, 2.917, 1.974, 1.946, 0.612, 1.691, 2.325, 3.374, 3.375, 3.921, 1.943, 1.022, 2.736, 5.061, 3.483, 2.933, 4.643, 3.746, 2.196, 2.679, 2.617, 3.209, 3.775, 3.538, 2.435, 1.396, 2.388, 2.383, 1.887, 1.4, 1.726, 1.929, 2.842, 3.496, 3.683, 3.087, 4.426, 3.417, 1.762, 2.73, 2.358, 2.033, 2.222, 4.062, 5.321, 3.922, 1.429, 1.567, 1.2, 2.135, 2.046, 2.535, 2.483, 3.017, 1.67, 2.667, 2.804, 1.709, 2.127, 2.812, 3.274, 2.679, 3.15, 2.683, 1.529, 2.842, 3.083, 0.983, 2.533, 3.07, 1.132, 0.8, 0.95, 0.467, 0.531, 1.373, 1.454, 0.996, 0.978, 2.604, 2.867, 3.35, 2.713, 1.85, 1.433, 1.196, 1.396, 1.438, 1.991, 2.971, 4.163, 3.509, 2.333, 1.688, 1.457, 2.204, 1.767, 1.874, 1.783, 1.188, 2.013, 1.996, 1.713, 2.243, 2.429, 2.342, 1.761, 1.025, 1.021, 1.878, 2.167, 2.921, 1.791, 1.333, 1.554, 2.487, 2.621, 2.35, 1.683, 0.74, 0.867, 2.409, 2.492, 2.529, 2.496, 2.675, 1.913, 1.617, 2.546, 2.433, 2.948, 2.675, 2.504, 1.748, 1.337, 1.5, 2.339, 1.917, 1.387, 1.109, 0.854, 1.142, 2.079];let series=REAL.slice(),sel='ma7',last=null;
+const NAMES={naive:'Naive',ma7:'Moving average (7)',es:'Exp. smoothing α=0.3',ridge:'Ridge on 14 lags'};
+function ridgeFc(tr,H){const lags=14,X=[],y=[];for(let i=lags;i<tr.length;i++){X.push(tr.slice(i-lags,i));y.push(tr[i])}
+const w=ridgeFit(X,y,1.0);const hist=tr.slice(),out=[];
+for(let i=0;i<H;i++){const p=hist.slice(-lags).reduce((acc,v,j)=>acc+v*w[j],0);out.push(p);hist.push(p)}return out}
+function run(){const H=parseInt($('horizon').value)||28;$('hVal').textContent=H;
+if(series.length<H+30){$('board').innerHTML='Need at least '+(H+30)+' points.';return}
+const train=series.slice(0,-H),test=series.slice(-H);
+let lvl=train[0];train.slice(1).forEach(x=>lvl=0.3*x+0.7*lvl);
+const F={naive:Array(H).fill(train[train.length-1]),ma7:Array(H).fill(train.slice(-7).reduce((x,y)=>x+y,0)/7),es:Array(H).fill(lvl),ridge:ridgeFc(train,H)};
+const mae=(y,p)=>y.reduce((acc,v,i)=>acc+Math.abs(v-p[i]),0)/y.length;
+const rmse=(y,p)=>Math.sqrt(y.reduce((acc,v,i)=>acc+(v-p[i])*(v-p[i]),0)/y.length);
+last={test,F};
+const order=Object.keys(F).sort((x,y)=>mae(test,F[x])-mae(test,F[y]));
+$('board').innerHTML='<table><thead><tr><th>Method</th><th class="num">MAE</th><th class="num">RMSE</th></tr></thead><tbody>'+
+order.map(k=>'<tr><td>'+NAMES[k]+(k===order[0]?' <span class="pill best">best</span>':'')+'</td><td class="num">'+mae(test,F[k]).toFixed(3)+'</td><td class="num">'+rmse(test,F[k]).toFixed(3)+'</td></tr>').join('')+'</tbody></table>';
+$('methods').innerHTML=Object.keys(F).map(k=>'<button class="chip" type="button" data-m="'+k+'" aria-pressed="'+(sel===k)+'">'+NAMES[k]+'</button>').join(' ');
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{sel=b.dataset.m;run()}));
+draw(train,test,F[sel]);drawResid(test,F[sel])}
+function draw(train,test,pred){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,1000,380);
+const all=train.concat(test,pred),lo=Math.min(...all)-.3,hi=Math.max(...all)+.3,N=train.length+test.length;
+const X=i=>46+i/(N-1)*930,Y=v=>340-(v-lo)/(hi-lo)*300;
+x.strokeStyle='#164E63';x.beginPath();x.moveTo(46,340);x.lineTo(976,340);x.stroke();
+const line=(d,off,col,dash)=>{x.strokeStyle=col;x.lineWidth=2;x.setLineDash(dash||[]);x.beginPath();d.forEach((v,i)=>i?x.lineTo(X(off+i),Y(v)):x.moveTo(X(off+i),Y(v)));x.stroke();x.setLineDash([])};
+line(train,0,'#38BDF8');line(test,train.length,'#4ADE80');line(pred,train.length,'#FBBF24',[6,4])}
+function drawResid(test,pred){const c=$('resid'),x=c.getContext('2d');x.clearRect(0,0,320,140);
+const r=test.map((v,i)=>v-pred[i]);const mx=Math.max(...r.map(Math.abs),0.1);
+x.strokeStyle='#CBD5E1';x.beginPath();x.moveTo(10,70);x.lineTo(310,70);x.stroke();
+r.forEach((v,i)=>{x.fillStyle=v>=0?'#0369A1':'#DC2626';const h=v/mx*60;x.fillRect(12+i*(296/r.length),70-Math.max(h,0),Math.max(2,296/r.length-1),Math.abs(h))})}
+$('horizon').addEventListener('input',run);$('runFc').addEventListener('click',run);
+$('useOwn').addEventListener('click',()=>{const s=parseNums($('seriesIn').value);if(s.length>40){series=s;run()}});
+$('useReal').addEventListener('click',()=>{series=REAL.slice();run()});
+$('dlFc').addEventListener('click',()=>{if(!last)return;const {test,F}=last;
+download('forecasts.csv','step,actual,naive,ma7,es,ridge\n'+test.map((v,i)=>[i+1,v.toFixed(3),F.naive[i].toFixed(3),F.ma7[i].toFixed(3),F.es[i].toFixed(3),F.ridge[i].toFixed(3)].join(',')).join('\n'),'text/csv')});
+run();
+</script></body></html>
