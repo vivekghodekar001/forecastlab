@@ -27,6 +27,7 @@ A forecasting benchmark on 355 days of real carbon-monoxide readings. Naive, mov
 - Ridge with lag features, intercept, weekly lags and trend
 - Prediction band from residual dispersion
 - Live Open-Meteo CO mode
+- Input-first: paste your own numeric series and forecast it with any method
 
 ## Architecture
 

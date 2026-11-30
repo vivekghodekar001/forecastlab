@@ -29,6 +29,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;b
 footer{max-width:1180px;margin:auto;padding:0 18px 22px;color:var(--mut);font-size:12.5px}
 code{background:var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
 .hbar img{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:4px 12px}
+.numgrid label{margin:8px 0 3px}
+.hint{font-size:12.5px;color:var(--mut)}
+input[type=file]{padding:7px}
+.err{color:#dc2626;font-weight:600}
 /* Liquid glass / glassmorphism */
 body.liquid{background:radial-gradient(circle at 15% 10%,rgba(45,212,191,.28),transparent 34%),radial-gradient(circle at 85% 0%,rgba(56,189,248,.25),transparent 32%),var(--bg)}
 body.liquid .card,body.liquid .kpi,body.glass .card,body.glass .kpi{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045));backdrop-filter:blur(16px) saturate(1.35);border-color:rgba(255,255,255,.22);box-shadow:0 18px 45px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -69,10 +74,13 @@ body.minimal .hbar img{box-shadow:none}
 <header><div class="hbar"><img src="assets/logo.webp" alt="forecastlab logo"><div><b>forecastlab</b><div class="sub">Four forecasters. One honest scoreboard.</div></div><span class="chip"><b>MAE 0.592</b> best · real CO data</span></div>
 <div class="tabs"><button class="tab on" data-p="p0">Forecast</button><button class="tab" data-p="p1">Backtest</button><button class="tab" data-p="p2">Data & methods</button></div></header>
 <main><section class="pane on" id="p0">
-<div class="card"><h3>Real CO readings → 28-day forecast</h3>
-<div class="row"><label style="margin:0">Source</label><select id="src" style="width:auto"><option value="uci">UCI Air Quality (355 days)</option><option value="live">Live Open-Meteo CO (30 days, Mumbai)</option></select>
+<div class="card"><h3>Forecast your own series</h3>
+<div class="row"><label style="margin:0">Source</label><select id="src" style="width:auto"><option value="uci">UCI Air Quality (355 days)</option><option value="live">Live Open-Meteo CO (30 days, Mumbai)</option><option value="mine">Your series (paste below)</option></select>
 <label style="margin:0">Method</label><select id="method" style="width:auto"><option value="ma7">Moving average (7)</option><option value="es">Exponential smoothing</option><option value="ridge">Ridge on lags + trend</option><option value="naive">Naive</option></select>
-<label style="margin:0">Horizon <span id="hv">28</span>d</label><input type="range" id="h" min="7" max="28" value="28" style="width:130px"></div>
+<label style="margin:0">Horizon (days)</label><input type="number" id="h" min="1" max="60" value="28" style="width:90px">
+<button class="go" id="runfc" style="margin-top:0">Run forecast</button></div>
+<label>Your series — comma or space separated numbers, oldest first (at least 16 values)</label>
+<textarea id="mine" rows="3">120, 135, 128, 142, 150, 138, 145, 160, 155, 149, 162, 170, 158, 165, 172, 180, 175, 169, 178, 185, 190, 182, 188, 195, 200, 192, 198, 205, 210, 202</textarea>
 <canvas id="cv" width="1080" height="300" style="width:100%;margin-top:10px"></canvas><div id="fout"></div></div></section><section class="pane" id="p1">
 <div class="kpis"><div class="kpi"><b>355 daily CO means</b><span>Series</span></div><div class="kpi"><b>28 days</b><span>Horizon</span></div><div class="kpi"><b>0.592 (MA7)</b><span>Best MAE</span></div><div class="kpi"><b>0.6056</b><span>Ridge MAE</span></div></div>
 <div class="card" style="margin-top:14px"><h3>Honest leaderboard (held-out last 28 days)</h3><table><tr><th>Method</th><th>MAE</th><th>RMSE</th></tr><tr><td>Moving average (7)</td><td>0.5918</td><td>0.6612</td></tr><tr><td>Ridge on lags + trend</td><td>0.6056</td><td>0.7076</td></tr><tr><td>Exponential smoothing</td><td>0.6072</td><td>0.6823</td></tr><tr><td>Naive (last value)</td><td>0.674</td><td>0.7672</td></tr></table>
@@ -100,11 +108,13 @@ x.fillStyle='rgba(56,189,248,.15)';x.beginPath();p.forEach((v,i)=>{const px=X(s.
 [...p].reverse().forEach((v,i)=>x.lineTo(X(all.length-1-i),Y(v-1.96*sd)));x.closePath();x.fill();
 x.strokeStyle='#e2e8f0';x.lineWidth=1.6;x.beginPath();s.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
 x.strokeStyle='#38bdf8';x.setLineDash([6,4]);x.beginPath();p.forEach((v,i)=>i?x.lineTo(X(s.length+i),Y(v)):x.moveTo(X(s.length),Y(v)));x.stroke();x.setLineDash([]);
-$('fout').innerHTML=`<p>Next-day forecast <b>${p[0].toFixed(3)}</b> · horizon mean <b>${(p.reduce((a,b)=>a+b,0)/p.length).toFixed(3)}</b> · band ±${(1.96*sd).toFixed(2)}</p>`}
-async function run(){const h=+$('h').value;$('hv').textContent=h;let s=M.series;
+$('fout').innerHTML=`<p>Next-step forecast <b>${p[0].toFixed(3)}</b> · horizon mean <b>${(p.reduce((a,b)=>a+b,0)/p.length).toFixed(3)}</b> · band ±${(1.96*sd).toFixed(2)}</p><table><tr><th>Step</th>${p.slice(0,10).map((_,i)=>`<th>+${i+1}</th>`).join('')}</tr><tr><td>Forecast</td>${p.slice(0,10).map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr></table>`}
+async function run(){const h=Math.max(1,Math.min(60,+$('h').value||28));let s=M.series;
+if($('src').value==='mine'){s=$('mine').value.split(/[\s,;]+/).map(Number).filter(v=>!isNaN(v));
+if(s.length<16){$('fout').innerHTML='<p class="err">Enter at least 16 numbers for your series.</p>';return}}
 if($('src').value==='live'){$('fout').innerHTML='<p>Fetching live CO…</p>';try{const r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=19.07&longitude=72.87&hourly=carbon_monoxide&past_days=30&forecast_days=1');const j=await r.json();
 const byDay={};j.hourly.time.forEach((t,i)=>{const d=t.slice(0,10);(byDay[d]=byDay[d]||[]).push(j.hourly.carbon_monoxide[i])});
 s=Object.keys(byDay).sort().map(d=>{const vals=byDay[d].filter(v=>v!=null);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null}).filter(v=>v!=null)}catch(e){$('fout').innerHTML='<p>Live fetch failed; showing UCI series.</p>'}}
 draw(s,fc(s,$('method').value,h))}
-['src','method','h'].forEach(id=>$(id).onchange=run);run();
+$('runfc').onclick=run;['src','method'].forEach(id=>$(id).onchange=run);run();
 </script></body></html>
