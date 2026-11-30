@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>forecastlab</title><style>:root{--bg:#0f172a;--card:#16213a;--ink:#e2e8f0;--mut:#94a3b8;--line:#26324f;--acc:#0284c7;--hdr:rgba(15,23,42,.92)}
+<title>forecastlab — Time-Series Forecasting</title>
+<meta name="description" content="Forecast CO levels from UCI Air Quality data or your own series, comparing moving-average, ridge, and naive baselines live.">
+<link rel="icon" href="assets/logo.webp">
+<style>:root{--bg:#0f172a;--card:#16213a;--ink:#e2e8f0;--mut:#94a3b8;--line:#26324f;--acc:#0284c7;--hdr:rgba(15,23,42,.92)}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
 header{position:sticky;top:0;z-index:10;background:var(--hdr);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .hbar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 18px}
@@ -72,13 +75,13 @@ body.minimal .card,body.minimal .kpi{box-shadow:none;border-radius:12px}
 body.minimal .hbar img{box-shadow:none}
 </style></head><body class="spatial glass bento">
 <header><div class="hbar"><img src="assets/logo.webp" alt="forecastlab logo"><div><b>forecastlab</b><div class="sub">Four forecasters. One honest scoreboard.</div></div><span class="chip"><b>MAE 0.592</b> best · real CO data</span></div>
-<div class="tabs"><button class="tab on" data-p="p0">Forecast</button><button class="tab" data-p="p1">Backtest</button><button class="tab" data-p="p2">Data & methods</button></div></header>
+<div class="tabs"><button type="button" class="tab on" data-p="p0">Forecast</button><button type="button" class="tab" data-p="p1">Backtest</button><button type="button" class="tab" data-p="p2">Data & methods</button></div></header>
 <main><section class="pane on" id="p0">
 <div class="card"><h3>Forecast your own series</h3>
 <div class="row"><label style="margin:0">Source</label><select id="src" style="width:auto"><option value="uci">UCI Air Quality (355 days)</option><option value="live">Live Open-Meteo CO (30 days, Mumbai)</option><option value="mine">Your series (paste below)</option></select>
 <label style="margin:0">Method</label><select id="method" style="width:auto"><option value="ma7">Moving average (7)</option><option value="es">Exponential smoothing</option><option value="ridge">Ridge on lags + trend</option><option value="naive">Naive</option></select>
 <label style="margin:0">Horizon (days)</label><input type="number" id="h" min="1" max="60" value="28" style="width:90px">
-<button class="go" id="runfc" style="margin-top:0">Run forecast</button></div>
+<button type="button" class="go" id="runfc" style="margin-top:0">Run forecast</button></div>
 <label>Your series — comma or space separated numbers, oldest first (at least 16 values)</label>
 <textarea id="mine" rows="3">120, 135, 128, 142, 150, 138, 145, 160, 155, 149, 162, 170, 158, 165, 172, 180, 175, 169, 178, 185, 190, 182, 188, 195, 200, 192, 198, 205, 210, 202</textarea>
 <canvas id="cv" width="1080" height="300" style="width:100%;margin-top:10px"></canvas><div id="fout"></div></div></section><section class="pane" id="p1">
