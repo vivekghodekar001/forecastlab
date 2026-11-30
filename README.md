@@ -1,8 +1,12 @@
+<table align="center"><tr><td><img src="assets/logo.webp" alt="forecastlab logo" width="96"></td><td>
+
+# forecastlab
+
+**Four forecasters. One honest scoreboard.**
+
+</td></tr></table>
+
 <p align="center"><img src="assets/banner.png" alt="forecastlab banner" width="100%"></p>
-
-<h1 align="center">forecastlab</h1>
-
-<p align="center"><strong>Four forecasters. One honest scoreboard.</strong></p>
 
 <p align="center">
   <img src="https://github.com/vivekghodekar001/forecastlab/actions/workflows/ci.yml/badge.svg" alt="CI">
@@ -13,27 +17,44 @@
 
 <p align="center">🚀 <strong>Live demo:</strong> <a href="https://forecastlab-puce.vercel.app">https://forecastlab-puce.vercel.app</a></p>
 
-forecastlab benchmarks naive, moving-average, exponential-smoothing, and ridge-regression forecasters on real daily carbon-monoxide readings from the UCI Air Quality dataset (355 days). On this series the 7-day moving average honestly beats the ridge model — the scoreboard reports what the data says.
+## Overview
+
+A forecasting benchmark on 355 days of real carbon-monoxide readings. Naive, moving-average, exponential-smoothing and ridge forecasters are scored on the same held-out 28 days — and the moving average honestly wins. A live mode forecasts from Open-Meteo CO data.
+
+## Highlights
+
+- Four methods scored on identical held-out data
+- Ridge with lag features, intercept, weekly lags and trend
+- Prediction band from residual dispersion
+- Live Open-Meteo CO mode
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Daily CO series] --> B[Train window]
+  B --> C[4 forecasters]
+  C --> D[28-day forecast]
+  D --> E[MAE / RMSE scoreboard]
+```
 
 ## Dataset
 
-**UCI Air Quality — daily mean CO** — Real hourly CO sensor readings aggregated to daily means. Source: https://archive.ics.uci.edu/dataset/360/air+quality
+| Field | Value |
+| --- | --- |
+| Name | UCI Air Quality — daily mean CO |
+| Source | https://archive.ics.uci.edu/dataset/360/air+quality |
+| Size | 355 |
+| Notes | Real hourly CO sensor readings aggregated to daily means. |
 
 ## Results (measured on held-out real data)
 
 | Metric | Value |
 | --- | --- |
-| naive MAE / RMSE | 0.674 / 0.7672 |
-| ma7 MAE / RMSE | 0.5918 / 0.6612 |
-| es MAE / RMSE | 0.6072 / 0.6823 |
-| ridge MAE / RMSE | 0.6234 / 0.7003 |
-
-## Features
-
-- Four forecasters behind one evaluate() API
-- Held-out 28-day evaluation with MAE/RMSE
-- Web tool benchmarks any user-supplied series
-- Forecast CSV export
+| ma7 | MAE 0.5918 · RMSE 0.6612 |
+| ridge | MAE 0.6056 · RMSE 0.7076 |
+| es | MAE 0.6072 · RMSE 0.6823 |
+| naive | MAE 0.674 · RMSE 0.7672 |
 
 ## Quickstart
 
@@ -45,9 +66,39 @@ python -m pytest -q
 PYTHONPATH=src python scripts/run_demo.py
 ```
 
+## Usage
+
+```python
+from forecastlab.core import load_daily_co, ridge_forecast
+series = load_daily_co()
+print(ridge_forecast(series, horizon=28))
+```
+
+## Project structure
+
+```text
+forecastlab/
+├── src/forecastlab/        # core logic (dataset loaders, models, evaluation)
+├── scripts/run_demo.py    # end-to-end demo on the real dataset
+├── tests/test_core.py     # offline unit tests (no network)
+├── index.html             # live interactive demo
+├── assets/                # logo + banner
+└── Dockerfile             # containerized run
+```
+
+## Design
+
+The live demo uses a **Spatial glass terminal with bento analytics** interface: a compact tabbed app shell (tool first, results and methods one tap away) so the working tool fits the viewport with minimal scrolling.
+
 ## Limitations
 
-Univariate methods only; no exogenous variables (weather, holidays) or probabilistic intervals.
+Single-city univariate series; missing-value gaps removed before daily aggregation.
+
+## Roadmap
+
+- Expand automated tests around edge cases
+- Add dataset versioning notes when upstream data changes
+- Benchmark against one additional baseline
 
 ---
 <p align="right"><sub>Trained and tested on a real public dataset · metrics measured on held-out data</sub></p>
