@@ -22,12 +22,18 @@ def exp_smoothing_forecast(train, h, alpha=0.3):
     lvl = train[0]
     for x in train[1:]: lvl = alpha * x + (1 - alpha) * lvl
     return np.repeat(lvl, h)
-def ridge_forecast(train, h, lags=14, alpha=1.0):
-    X = np.array([train[i-lags:i] for i in range(lags, len(train))]); y = train[lags:]
-    w = np.linalg.solve(X.T @ X + alpha * np.eye(lags), X.T @ y)
+def _ridge_features(history, t, lags):
+    return [1.0] + list(history[-lags:]) + [history[-7], history[-14], float(np.mean(history[-7:])), t / 100.0]
+
+def ridge_forecast(train, h, lags=14, alpha=0.1):
+    """Recursive ridge on lag features with intercept, weekly lags and trend."""
+    train = np.asarray(train, dtype=float)
+    X = np.array([_ridge_features(list(train[:i]), i, lags) for i in range(lags, len(train))])
+    y = np.array([train[i] for i in range(lags, len(train))])
+    w = np.linalg.solve(X.T @ X + alpha * np.eye(X.shape[1]), X.T @ y)
     hist = list(train); out = []
-    for _ in range(h):
-        p = float(np.dot(hist[-lags:], w)); out.append(p); hist.append(p)
+    for step in range(h):
+        p = float(np.dot(_ridge_features(hist, len(train) + step, lags), w)); out.append(p); hist.append(p)
     return np.array(out)
 
 def evaluate(series, horizon=28):
