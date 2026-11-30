@@ -1,4 +1,6 @@
-import json, sys
-sys.path.insert(0, "src")
-from forecastlab.core import benchmark
-print(json.dumps({"synthetic_series_benchmark_horizon_28": benchmark()}, indent=2))
+from forecastlab.core import load_air_quality_daily, evaluate
+
+if __name__ == "__main__":
+    s = load_air_quality_daily()
+    print(f"Daily CO series: {len(s)} days")
+    for k, v in evaluate(s).items(): print(k, v)
